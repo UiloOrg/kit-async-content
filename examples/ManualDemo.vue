@@ -33,7 +33,7 @@ const load = async (): Promise<string> => {
   align-self: flex-start;
   min-height: 44px;
   padding: 0 var(--uilo-space-4);
-  border: 1px solid var(--uilo-color-border);
+  border: 1px solid var(--uilo-color-border-default);
   border-radius: var(--uilo-radius-md);
   background: var(--uilo-color-bg);
   color: var(--uilo-color-text);
