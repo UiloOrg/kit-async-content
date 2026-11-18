@@ -1,0 +1,19 @@
+{
+  "meta.title": "Async Content",
+  "meta.description": "Orchestrates loading, success and error states for async pages or blocks.",
+  "props.action": "Main action; renders the default slot after it resolves.",
+  "props.mode": "Loading presentation.",
+  "props.errorText": "Error description; falls back to the thrown error message.",
+  "props.errorButtonText": "Error action label; empty hides the button.",
+  "props.errorImage": "Image URL for the error state.",
+  "props.autoLoad": "Whether to run the action on mount.",
+  "props.refreshOnActivated": "Whether to rerun on keep-alive activation (skips the first activation).",
+  "events.success": "Emitted when the action resolves.",
+  "events.error": "Emitted when the action rejects.",
+  "events.retry": "Emitted when a retry is triggered.",
+  "slots.default": "Success content.",
+  "slots.loading": "Custom loading state.",
+  "slots.error": "Custom error state.",
+  "examples.BasicDemo": "Basic usage",
+  "examples.ManualDemo": "Manual loading"
+}

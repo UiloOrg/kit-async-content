@@ -1,0 +1,90 @@
+import { flushPromises, mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vitest';
+import { KeepAlive, defineComponent, h, ref } from 'vue';
+
+import { UAsyncContent } from '../src';
+
+describe('UAsyncContent', () => {
+  it('自动加载成功后渲染默认插槽并抛出 success', async () => {
+    const wrapper = mount(UAsyncContent, {
+      props: { action: () => Promise.resolve('ok') },
+      slots: { default: () => '内容' },
+    });
+    await vi.waitFor(() => expect(wrapper.text()).toContain('内容'));
+    expect(wrapper.emitted('success')?.[0]).toEqual(['ok']);
+    expect(wrapper.attributes('data-state')).toBe('success');
+  });
+
+  it('失败时展示异常信息，重试成功后渲染内容', async () => {
+    const action = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValueOnce(new Error('网络错误'))
+      .mockResolvedValueOnce('ok');
+    const wrapper = mount(UAsyncContent, {
+      props: { action, errorButtonText: '重试' },
+      slots: { default: () => '内容' },
+    });
+    await vi.waitFor(() => expect(wrapper.text()).toContain('网络错误'));
+    expect(wrapper.emitted('error')).toHaveLength(1);
+    await wrapper.find('button').trigger('click');
+    await vi.waitFor(() => expect(wrapper.text()).toContain('内容'));
+    expect(wrapper.emitted('retry')).toHaveLength(1);
+    expect(action).toHaveBeenCalledTimes(2);
+  });
+
+  it('autoLoad=false 初始为 idle，reload 后加载', async () => {
+    const action = vi.fn<() => Promise<string>>().mockResolvedValue('ok');
+    const wrapper = mount(UAsyncContent, {
+      props: { action, autoLoad: false },
+      slots: { default: () => '内容' },
+    });
+    await flushPromises();
+    expect(wrapper.text()).toBe('');
+    expect(wrapper.attributes('data-state')).toBe('idle');
+    await (wrapper.vm as unknown as { reload: () => Promise<void> }).reload();
+    await vi.waitFor(() => expect(wrapper.text()).toContain('内容'));
+    expect(action).toHaveBeenCalledTimes(1);
+  });
+
+  it('block 模式加载时渲染内联 spinner', async () => {
+    let resolveAction: ((value: string) => void) | undefined;
+    const action = () => new Promise<string>((resolve) => (resolveAction = resolve));
+    const wrapper = mount(UAsyncContent, { props: { action, mode: 'block' } });
+    await vi.waitFor(() => expect(wrapper.find('.u-spinner').exists()).toBe(true));
+    resolveAction?.('ok');
+    await vi.waitFor(() => expect(wrapper.find('.u-spinner').exists()).toBe(false));
+  });
+
+  it('page 模式加载时渲染全屏遮罩', async () => {
+    const action = () => new Promise<string>(() => undefined);
+    const wrapper = mount(UAsyncContent, { props: { action } });
+    await vi.waitFor(() => expect(document.querySelector('.u-loading-overlay')).not.toBeNull());
+    wrapper.unmount();
+  });
+
+  it('缺少 action 时直接进入 success', async () => {
+    const wrapper = mount(UAsyncContent, { slots: { default: () => '内容' } });
+    await vi.waitFor(() => expect(wrapper.text()).toContain('内容'));
+    expect(wrapper.attributes('data-state')).toBe('success');
+  });
+
+  it('keep-alive 恢复时按 refreshOnActivated 重新执行', async () => {
+    const show = ref(true);
+    const action = vi.fn<() => Promise<string>>().mockResolvedValue('ok');
+    const Host = defineComponent({
+      render: () =>
+        h(KeepAlive, null, [
+          show.value
+            ? h(UAsyncContent, { action, refreshOnActivated: true }, { default: () => '内容' })
+            : null,
+        ]),
+    });
+    const wrapper = mount(Host);
+    await vi.waitFor(() => expect(action).toHaveBeenCalledTimes(1));
+    show.value = false;
+    await flushPromises();
+    show.value = true;
+    await vi.waitFor(() => expect(action).toHaveBeenCalledTimes(2));
+    wrapper.unmount();
+  });
+});
