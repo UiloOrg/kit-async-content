@@ -40,8 +40,9 @@
   "devDependencies": {
     "@playwright/test": "1.65.1",
     "@uilo/cli-config": "^0.1.1",
-    "@uilo/cli-docs": "^0.1.0",
+    "@uilo/cli-docs": "^0.1.2",
     "@uilo/cli-rules": "^0.1.0",
+    "@uilo/kit-skeleton": "^0.1.1",
     "@uilo/lint-config": "^0.1.1",
     "@uilo/test-utils": "^0.1.0",
     "@vitejs/plugin-vue": "^5.2.1",
@@ -61,9 +62,11 @@
     "vue-tsc": "^2.2.0"
   },
   "dependencies": {
-    "@uilo/kit-empty": "^0.1.1",
-    "@uilo/kit-loading": "^0.1.1",
-    "@uilo/kit-spinner": "^0.1.1"
+    "@uilo/kit-loading-block": "^0.1.1",
+    "@uilo/kit-loading-overlay": "^0.1.1",
+    "@uilo/kit-result": "^0.1.1",
+    "@uilo/kit-tokens": "^0.1.1",
+    "@uilo/kit-style": "^0.1.0"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm exec lint-staged"
@@ -80,5 +83,14 @@
   "publishConfig": {
     "registry": "http://localhost:4873",
     "access": "restricted"
+  },
+  "uilo": {
+    "examplesOrder": [
+      "BasicDemo",
+      "ManualDemo",
+      "SkeletonDemo",
+      "InnerDemo",
+      "SlotDemo"
+    ]
   }
 }

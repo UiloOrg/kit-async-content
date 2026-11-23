@@ -4,6 +4,10 @@ export type {
   Emits as AsyncContentEmits,
   Slots as AsyncContentSlots,
   Expose as AsyncContentExpose,
+  AsyncResultPart,
+  AsyncLoadingBlockPart,
+  AsyncLoadingOverlayPart,
+  SubComponents as AsyncContentSubComponents,
   AsyncContentMode,
   AsyncContentStatus,
 } from './async-content.types';

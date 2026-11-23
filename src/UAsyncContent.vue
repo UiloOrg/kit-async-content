@@ -1,22 +1,30 @@
 <script setup lang="ts" generic="T = unknown">
-import { UEmpty } from '@uilo/kit-empty';
-import { ULoadingOverlay } from '@uilo/kit-loading';
-import { USpinner } from '@uilo/kit-spinner';
-import { computed, onActivated, onMounted, ref } from 'vue';
+import { ULoadingBlock, type LoadingBlockProps } from '@uilo/kit-loading-block';
+import { ULoadingOverlay, type LoadingOverlayProps } from '@uilo/kit-loading-overlay';
+import { UResult, type ResultProps } from '@uilo/kit-result';
+import { computed, onActivated, onMounted, ref, type ComponentPublicInstance } from 'vue';
+
+import { mergeSubProps } from './sub-components';
 
 import type { Emits, Props } from './async-content.types';
 
 const props = withDefaults(defineProps<Props<T>>(), {
   mode: 'page',
+  errorTitle: '',
   errorText: '',
   errorButtonText: '',
   autoLoad: true,
   refreshOnActivated: false,
+  subComponents: () => ({}),
 });
 const emit = defineEmits<Emits<T>>();
 
 const status = ref(props.autoLoad ? 'loading' : 'idle');
 const errorMessage = ref('');
+const rootEl = ref<HTMLElement | null>(null);
+const resultRef = ref<ComponentPublicInstance | null>(null);
+const loadingBlockRef = ref<ComponentPublicInstance | null>(null);
+const loadingOverlayRef = ref<ComponentPublicInstance | null>(null);
 let latestRequest = 0;
 let activatedOnce = false;
 
@@ -46,6 +54,27 @@ const reload = async (): Promise<void> => {
   await execute();
 };
 
+const resultProps = computed<Partial<ResultProps>>(() => {
+  const own: Partial<ResultProps> = { status: 'error' };
+  if (props.errorTitle) own.title = props.errorTitle;
+  if (props.errorText || errorMessage.value) {
+    own.description = props.errorText || errorMessage.value;
+  }
+  if (props.errorImage) own.image = props.errorImage;
+  if (props.errorButtonText) own.actionText = props.errorButtonText;
+  return mergeSubProps(props.subComponents?.result?.props, own, ['status']);
+});
+
+const loadingBlockProps = computed<Partial<LoadingBlockProps>>(() =>
+  mergeSubProps(props.subComponents?.loadingBlock?.props, { open: true }, ['open']),
+);
+
+const loadingOverlayProps = computed<Partial<LoadingOverlayProps>>(() =>
+  mergeSubProps(props.subComponents?.loadingOverlay?.props, { open: true }, ['open', 'inline']),
+);
+
+const resultActionSlot = computed(() => props.subComponents?.result?.slots?.action);
+
 onMounted(() => {
   if (props.autoLoad) void execute();
 });
@@ -58,28 +87,58 @@ onActivated(() => {
   if (props.refreshOnActivated && status.value !== 'loading') void execute();
 });
 
-defineExpose({ reload, status: computed(() => status.value) });
+defineExpose({
+  get root(): HTMLElement | null {
+    return rootEl.value;
+  },
+  get subComponents() {
+    return {
+      result: resultRef.value,
+      loadingBlock: loadingBlockRef.value,
+      loadingOverlay: loadingOverlayRef.value,
+    };
+  },
+  reload,
+  get status() {
+    return status.value;
+  },
+});
 </script>
 
 <template>
-  <div class="u-async-content" :data-state="status">
+  <div ref="rootEl" class="u-async-content" :data-state="status">
     <slot v-if="status === 'success'" />
     <template v-else-if="status === 'loading'">
       <slot name="loading">
-        <ULoadingOverlay v-if="mode === 'page'" open />
-        <div v-else class="u-async-content__loading" role="status">
-          <USpinner />
-        </div>
+        <ULoadingOverlay
+          v-if="mode === 'page'"
+          ref="loadingOverlayRef"
+          v-bind="loadingOverlayProps"
+          v-on="subComponents.loadingOverlay?.events ?? {}"
+        />
+        <ULoadingBlock
+          v-else
+          ref="loadingBlockRef"
+          v-bind="loadingBlockProps"
+          v-on="subComponents.loadingBlock?.events ?? {}"
+        />
       </slot>
     </template>
     <template v-else-if="status === 'error'">
       <slot name="error">
-        <UEmpty
-          :description="errorText || errorMessage"
-          :image="errorImage"
-          :action-text="errorButtonText"
-          :on-action="reload"
-        />
+        <UResult
+          ref="resultRef"
+          v-bind="resultProps"
+          @action="reload"
+          v-on="subComponents.result?.events ?? {}"
+        >
+          <template v-if="$slots['sub-component-result-action']" #action>
+            <slot name="sub-component-result-action" />
+          </template>
+          <template v-else-if="resultActionSlot" #action>
+            <component :is="resultActionSlot" />
+          </template>
+        </UResult>
       </slot>
     </template>
   </div>
@@ -89,12 +148,5 @@ defineExpose({ reload, status: computed(() => status.value) });
 .u-async-content {
   display: block;
   min-width: 0;
-}
-
-.u-async-content__loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--uilo-space-8);
 }
 </style>

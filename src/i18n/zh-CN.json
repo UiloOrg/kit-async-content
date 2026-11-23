@@ -1,0 +1,6 @@
+{
+  "examples.InnerDemo": "内部状态配置",
+  "examples.ManualDemo": "手动加载",
+  "examples.SkeletonDemo": "骨架屏",
+  "examples.SlotDemo": "属性插槽"
+}

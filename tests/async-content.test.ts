@@ -46,13 +46,13 @@ describe('UAsyncContent', () => {
     expect(action).toHaveBeenCalledTimes(1);
   });
 
-  it('block 模式加载时渲染内联 spinner', async () => {
+  it('block 模式加载时渲染加载块', async () => {
     let resolveAction: ((value: string) => void) | undefined;
     const action = () => new Promise<string>((resolve) => (resolveAction = resolve));
     const wrapper = mount(UAsyncContent, { props: { action, mode: 'block' } });
-    await vi.waitFor(() => expect(wrapper.find('.u-spinner').exists()).toBe(true));
+    await vi.waitFor(() => expect(wrapper.find('.u-loading-block').exists()).toBe(true));
     resolveAction?.('ok');
-    await vi.waitFor(() => expect(wrapper.find('.u-spinner').exists()).toBe(false));
+    await vi.waitFor(() => expect(wrapper.find('.u-loading-block').exists()).toBe(false));
   });
 
   it('page 模式加载时渲染全屏遮罩', async () => {
@@ -86,5 +86,56 @@ describe('UAsyncContent', () => {
     show.value = true;
     await vi.waitFor(() => expect(action).toHaveBeenCalledTimes(2));
     wrapper.unmount();
+  });
+});
+
+describe('UAsyncContent subComponents API', () => {
+  it('subComponents 配置内部结果状态，模板插槽与 ref 可用', async () => {
+    const wrapper = mount(UAsyncContent, {
+      props: {
+        action: () => Promise.reject(new Error('失败')),
+        subComponents: { result: { props: { image: '/empty.svg', actionText: '重新加载' } } },
+      },
+      slots: { 'sub-component-result-action': () => '联系支持' },
+    });
+    await vi.waitFor(() => expect(wrapper.text()).toContain('失败'));
+    expect(wrapper.find('.u-result').exists()).toBe(true);
+    expect(wrapper.text()).toContain('联系支持');
+
+    const exposed = wrapper.vm as unknown as {
+      subComponents: { result: unknown | null };
+    };
+    expect(exposed.subComponents.result).toBeTruthy();
+  });
+});
+
+describe('UAsyncContent subComponents slots', () => {
+  it('属性 slots 函数可渲染内部插槽', async () => {
+    const wrapper = mount(UAsyncContent, {
+      props: {
+        action: () => Promise.reject(new Error('失败')),
+        subComponents: {
+          result: {
+            props: { title: '加载没有成功' },
+            slots: { action: () => h('span', { class: 'prop-slot' }, '属性插槽') },
+          },
+        },
+      },
+    });
+    await vi.waitFor(() => expect(wrapper.find('.prop-slot').text()).toBe('属性插槽'));
+  });
+
+  it('模板插槽优先于属性 slots 函数', async () => {
+    const wrapper = mount(UAsyncContent, {
+      props: {
+        action: () => Promise.reject(new Error('失败')),
+        subComponents: {
+          result: { slots: { action: () => h('span', { class: 'prop-slot' }, '属性插槽') } },
+        },
+      },
+      slots: { 'sub-component-result-action': () => '模板插槽' },
+    });
+    await vi.waitFor(() => expect(wrapper.text()).toContain('模板插槽'));
+    expect(wrapper.find('.prop-slot').exists()).toBe(false);
   });
 });
