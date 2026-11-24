@@ -2,9 +2,10 @@
 import { ULoadingBlock, type LoadingBlockProps } from '@uilo/kit-loading-block';
 import { ULoadingOverlay, type LoadingOverlayProps } from '@uilo/kit-loading-overlay';
 import { UResult, type ResultProps } from '@uilo/kit-result';
+import { mergeSubProps } from '@uilo/kit-sub-components';
 import { computed, onActivated, onMounted, ref, type ComponentPublicInstance } from 'vue';
 
-import { mergeSubProps } from './sub-components';
+import { internals } from './internals';
 
 import type { Emits, Props } from './async-content.types';
 
@@ -62,15 +63,23 @@ const resultProps = computed<Partial<ResultProps>>(() => {
   }
   if (props.errorImage) own.image = props.errorImage;
   if (props.errorButtonText) own.actionText = props.errorButtonText;
-  return mergeSubProps(props.subComponents?.result?.props, own, ['status']);
+  return mergeSubProps(props.subComponents?.result?.props, own, internals.result.protectedProps);
 });
 
 const loadingBlockProps = computed<Partial<LoadingBlockProps>>(() =>
-  mergeSubProps(props.subComponents?.loadingBlock?.props, { open: true }, ['open']),
+  mergeSubProps(
+    props.subComponents?.loadingBlock?.props,
+    { open: true },
+    internals.loadingBlock.protectedProps,
+  ),
 );
 
 const loadingOverlayProps = computed<Partial<LoadingOverlayProps>>(() =>
-  mergeSubProps(props.subComponents?.loadingOverlay?.props, { open: true }, ['open', 'inline']),
+  mergeSubProps(
+    props.subComponents?.loadingOverlay?.props,
+    { open: true },
+    internals.loadingOverlay.protectedProps,
+  ),
 );
 
 const resultActionSlot = computed(() => props.subComponents?.result?.slots?.action);

@@ -65,8 +65,9 @@
     "@uilo/kit-loading-block": "^0.1.1",
     "@uilo/kit-loading-overlay": "^0.1.1",
     "@uilo/kit-result": "^0.1.1",
-    "@uilo/kit-tokens": "^0.1.1",
-    "@uilo/kit-style": "^0.1.0"
+    "@uilo/kit-style": "^0.1.0",
+    "@uilo/kit-sub-components": "^0.1.0",
+    "@uilo/kit-tokens": "^0.1.1"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm exec lint-staged"

@@ -1,7 +1,7 @@
-import type { EventHandlers } from './sub-components';
 import type { LoadingBlockEmits, LoadingBlockProps } from '@uilo/kit-loading-block';
 import type { LoadingOverlayEmits, LoadingOverlayProps } from '@uilo/kit-loading-overlay';
 import type { ResultEmits, ResultProps, ResultSlots } from '@uilo/kit-result';
+import type { EventHandlers } from '@uilo/kit-sub-components';
 import type { ComponentPublicInstance } from 'vue';
 
 /** 异步内容状态。 */
