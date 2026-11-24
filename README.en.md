@@ -1,6 +1,8 @@
 # UAsyncContent Async Content
 
-> Auto-generated. Edit TSDoc in `src/*.types.ts` or `src/meta.ts`, then run `pnpm docs:gen`.
+[简体中文](https://github.com/UiloOrg/kit-async-content/blob/main/README.md) | English
+
+> Auto-generated. Edit TSDoc in `src/*.types.ts` (or the component `<script>` block) or `src/meta.ts`, then run `pnpm docs:gen`.
 
 Orchestrates loading, success and error states for async pages or blocks.
 
@@ -96,6 +98,15 @@ const load = async (): Promise<string> => {
 | `error`   | `[error: unknown]` | Emitted when the action rejects.   |
 | `retry`   | `[]`               | Emitted when a retry is triggered. |
 
+### Exposed API
+
+| Method          | Type                                                                                                                                                         | Description |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| `root`          | `HTMLElement \| null`                                                                                                                                        | —           |
+| `subComponents` | `{     result: ComponentPublicInstance \| null;     loadingBlock: ComponentPublicInstance \| null;     loadingOverlay: ComponentPublicInstance \| null;   }` | —           |
+| `reload`        | `() => Promise<void>`                                                                                                                                        | —           |
+| `status`        | `AsyncContentStatus`                                                                                                                                         | —           |
+
 ### Slots
 
 | Slot                          | Payload | Description           |
@@ -109,7 +120,7 @@ const load = async (): Promise<string> => {
 
 #### `AsyncContentMode`
 
-加载展示形态：`page` 全屏遮罩，`block` 内联块。
+Loading presentation: `page` is a full-screen mask; `block` is a page-centered block without a mask.
 
 ```ts
 'page' | 'block';
@@ -125,15 +136,23 @@ const load = async (): Promise<string> => {
 | `loadingBlock?`   | `AsyncLoadingBlockPart`   | `—`     | 内部加载块。             |
 | `loadingOverlay?` | `AsyncLoadingOverlayPart` | `—`     | 内部加载遮罩。           |
 
+#### `AsyncContentStatus`
+
+异步内容状态。
+
+```ts
+'idle' | 'loading' | 'success' | 'error';
+```
+
 #### `AsyncResultPart`
 
-内部结果状态配置。
+Inner result configuration.
 
-| Field     | Type                          | Default | Description      |
-| --------- | ----------------------------- | ------- | ---------------- |
-| `props?`  | `Partial<ResultProps>`        | `—`     | 结果状态 props。 |
-| `events?` | `EventHandlers<ResultEmits>`  | `—`     | 结果状态事件。   |
-| `slots?`  | `Pick<ResultSlots, 'action'>` | `—`     | 结果状态插槽。   |
+| Field     | Type                          | Default | Description    |
+| --------- | ----------------------------- | ------- | -------------- |
+| `props?`  | `Partial<ResultProps>`        | `—`     | Result props.  |
+| `events?` | `EventHandlers<ResultEmits>`  | `—`     | Result events. |
+| `slots?`  | `Pick<ResultSlots, 'action'>` | `—`     | Result slots.  |
 
 #### `AsyncLoadingBlockPart`
 
@@ -152,13 +171,3 @@ const load = async (): Promise<string> => {
 | --------- | ------------------------------------ | ------- | ---------------- |
 | `props?`  | `Partial<LoadingOverlayProps>`       | `—`     | 加载遮罩 props。 |
 | `events?` | `EventHandlers<LoadingOverlayEmits>` | `—`     | 加载遮罩事件。   |
-
-#### `EventHandlers`
-
-内部组件事件处理器映射。
-
-```ts
-{
-  [K in keyof E]?: (...args: E[K] extends unknown[] ? E[K] : never) => void;
-}
-```

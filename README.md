@@ -1,6 +1,8 @@
 # UAsyncContent 异步内容
 
-> 自动生成，请修改 `src/*.types.ts` 的 TSDoc 或 `src/meta.ts` 后运行 `pnpm docs:gen`。
+简体中文 | [English](https://github.com/UiloOrg/kit-async-content/blob/main/README.en.md)
+
+> 自动生成，请修改 `src/*.types.ts`（或组件 `<script>` 块）的 TSDoc 或 `src/meta.ts` 后运行 `pnpm docs:gen`。
 
 为异步页面或区块编排加载、成功与错误三态，并提供统一重试入口。
 
@@ -96,6 +98,15 @@ const load = async (): Promise<string> => {
 | `error`   | `[error: unknown]` | 主接口失败。                               |
 | `retry`   | `[]`               | 触发重试（含按钮点击与 `reload()` 调用）。 |
 
+### 实例方法
+
+| 方法            | 类型                                                                                                                                                         | 说明             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- |
+| `root`          | `HTMLElement \| null`                                                                                                                                        | 根元素。         |
+| `subComponents` | `{     result: ComponentPublicInstance \| null;     loadingBlock: ComponentPublicInstance \| null;     loadingOverlay: ComponentPublicInstance \| null;   }` | 内部组件实例。   |
+| `reload`        | `() => Promise<void>`                                                                                                                                        | 重新执行主接口。 |
+| `status`        | `AsyncContentStatus`                                                                                                                                         | 当前状态。       |
+
 ### 插槽
 
 | 插槽                          | 参数 | 说明                         |
@@ -109,7 +120,7 @@ const load = async (): Promise<string> => {
 
 #### `AsyncContentMode`
 
-加载展示形态：`page` 全屏遮罩，`block` 内联块。
+加载展示形态：`page` 全屏遮罩，`block` 无遮罩的页面居中加载块。
 
 ```ts
 'page' | 'block';
@@ -124,6 +135,14 @@ const load = async (): Promise<string> => {
 | `result?`         | `AsyncResultPart`         | `—`    | 内部结果状态（错误态）。 |
 | `loadingBlock?`   | `AsyncLoadingBlockPart`   | `—`    | 内部加载块。             |
 | `loadingOverlay?` | `AsyncLoadingOverlayPart` | `—`    | 内部加载遮罩。           |
+
+#### `AsyncContentStatus`
+
+异步内容状态。
+
+```ts
+'idle' | 'loading' | 'success' | 'error';
+```
 
 #### `AsyncResultPart`
 
@@ -152,13 +171,3 @@ const load = async (): Promise<string> => {
 | --------- | ------------------------------------ | ------ | ---------------- |
 | `props?`  | `Partial<LoadingOverlayProps>`       | `—`    | 加载遮罩 props。 |
 | `events?` | `EventHandlers<LoadingOverlayEmits>` | `—`    | 加载遮罩事件。   |
-
-#### `EventHandlers`
-
-内部组件事件处理器映射。
-
-```ts
-{
-  [K in keyof E]?: (...args: E[K] extends unknown[] ? E[K] : never) => void;
-}
-```
