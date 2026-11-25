@@ -10,4 +10,4 @@ export type {
   SubComponents as AsyncContentSubComponents,
   AsyncContentMode,
   AsyncContentStatus,
-} from './async-content.types';
+} from './UAsyncContent.vue';

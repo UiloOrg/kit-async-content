@@ -1,4 +1,6 @@
 {
+  "meta.title": "异步内容",
+  "meta.description": "为异步页面或区块编排加载、成功与错误三态，并提供统一重试入口。",
   "examples.InnerDemo": "内部状态配置",
   "examples.ManualDemo": "手动加载",
   "examples.SkeletonDemo": "骨架屏",
