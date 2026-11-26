@@ -1,3 +1,5 @@
+import { ULoadingBlock } from '@uilo/kit-loading-block';
+import { ULoadingOverlay } from '@uilo/kit-loading-overlay';
 import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import { KeepAlive, defineComponent, h, ref } from 'vue';
@@ -137,5 +139,35 @@ describe('UAsyncContent subComponents slots', () => {
     });
     await vi.waitFor(() => expect(wrapper.text()).toContain('模板插槽'));
     expect(wrapper.find('.prop-slot').exists()).toBe(false);
+  });
+});
+
+describe('UAsyncContent 内部加载组件', () => {
+  it('subComponents 配置 loadingOverlay 与 loadingBlock', () => {
+    const pending = (): Promise<unknown> => new Promise(() => undefined);
+    const overlay = mount(UAsyncContent, {
+      props: {
+        action: pending,
+        subComponents: { loadingOverlay: { props: { text: '遮罩加载' } } },
+      },
+    });
+    expect(overlay.findComponent(ULoadingOverlay).props('text')).toBe('遮罩加载');
+    const overlayExposed = overlay.vm as unknown as {
+      subComponents: { loadingOverlay: unknown; loadingBlock: unknown };
+    };
+    expect(overlayExposed.subComponents.loadingOverlay).toBeTruthy();
+
+    const block = mount(UAsyncContent, {
+      props: {
+        action: pending,
+        mode: 'block',
+        subComponents: { loadingBlock: { props: { text: '块加载' } } },
+      },
+    });
+    expect(block.findComponent(ULoadingBlock).props('text')).toBe('块加载');
+    const blockExposed = block.vm as unknown as {
+      subComponents: { loadingOverlay: unknown; loadingBlock: unknown };
+    };
+    expect(blockExposed.subComponents.loadingBlock).toBeTruthy();
   });
 });
