@@ -9,6 +9,7 @@
 - 分类：反馈
 - 起始版本：0.1.1
 - 仓库：[UiloOrg/kit-async-content](https://github.com/UiloOrg/kit-async-content)
+- 文档：[uilo.dev/zh-CN/components/async-content](https://uilo.dev/zh-CN/components/async-content)
 
 ## 安装
 
@@ -17,6 +18,14 @@ pnpm add @uilo/kit-async-content
 ```
 
 ## 使用
+
+```ts
+import { UAsyncContent } from '@uilo/kit-async-content';
+```
+
+## 示例
+
+### 基础用法
 
 ```vue
 <script setup lang="ts">
@@ -66,13 +75,185 @@ const load = async (): Promise<string> => {
 </style>
 ```
 
-## 示例
+### 手动加载
 
-- `BasicDemo.vue`：基础用法
-- `ManualDemo.vue`：手动加载
-- `SkeletonDemo.vue`：骨架屏
-- `InnerDemo.vue`：内部状态配置
-- `SlotDemo.vue`：属性插槽
+```vue
+<script setup lang="ts">
+import { UButton } from '@uilo/kit-button';
+import { ref } from 'vue';
+
+import { UAsyncContent } from '@uilo/kit-async-content';
+
+const content = ref<{ reload: () => Promise<void> } | null>(null);
+
+const load = async (): Promise<string> => {
+  await new Promise((resolve) => setTimeout(resolve, 800));
+  return '手动加载完成';
+};
+</script>
+
+<template>
+  <div class="async-content-demo">
+    <UButton size="sm" variant="primary" @click="content?.reload()">开始加载</UButton>
+    <UAsyncContent ref="content" :action="load" :auto-load="false" mode="block">
+      <p class="async-content-demo__text">手动加载完成</p>
+    </UAsyncContent>
+  </div>
+</template>
+
+<style scoped>
+.async-content-demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uilo-space-3);
+}
+
+.async-content-demo > .u-button {
+  align-self: flex-start;
+}
+
+.async-content-demo__text {
+  margin: 0;
+  color: var(--uilo-color-text-primary);
+}
+</style>
+```
+
+### 骨架屏
+
+```vue
+<script setup lang="ts">
+import { UButton } from '@uilo/kit-button';
+import { USkeleton } from '@uilo/kit-skeleton';
+import { ref } from 'vue';
+
+import { UAsyncContent } from '@uilo/kit-async-content';
+
+const content = ref<{ reload: () => Promise<void> } | null>(null);
+
+const load = (): Promise<string> =>
+  new Promise((resolve) => setTimeout(() => resolve('内容加载完成'), 1200));
+</script>
+
+<template>
+  <div class="async-content-demo">
+    <UButton size="sm" variant="primary" @click="content?.reload()">重新加载</UButton>
+    <UAsyncContent
+      ref="content"
+      :action="load"
+      mode="block"
+      error-text="加载失败"
+      error-button-text="重试"
+    >
+      <template #loading>
+        <USkeleton :rows="3" />
+      </template>
+      <p class="async-content-skeleton__text">内容加载完成</p>
+    </UAsyncContent>
+  </div>
+</template>
+
+<style scoped>
+.async-content-demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uilo-space-3);
+}
+
+.async-content-demo > .u-button {
+  align-self: flex-start;
+}
+
+.async-content-skeleton__text {
+  margin: 0;
+  color: var(--uilo-color-text-primary);
+}
+</style>
+```
+
+### 内部状态配置
+
+```vue
+<script setup lang="ts">
+import { UButton } from '@uilo/kit-button';
+import { ref } from 'vue';
+
+import { UAsyncContent, type AsyncContentExpose } from '@uilo/kit-async-content';
+
+const content = ref<AsyncContentExpose | null>(null);
+const lastEvent = ref('');
+const load = (): Promise<void> => Promise.reject(new Error('请求失败'));
+</script>
+
+<template>
+  <UAsyncContent
+    ref="content"
+    mode="block"
+    :action="load"
+    :sub-components="{
+      result: { props: { title: '加载没有成功' } },
+      loadingBlock: { events: { closed: () => (lastEvent = 'closed') } },
+    }"
+  >
+    <template #default>内容</template>
+    <template #sub-component-result-action>
+      <UButton size="sm" @click="content?.reload()">联系支持</UButton>
+    </template>
+  </UAsyncContent>
+  <p v-if="lastEvent" class="async-inner__hint">内部事件：{{ lastEvent }}</p>
+</template>
+
+<style scoped>
+.u-async-content {
+  min-height: 220px;
+}
+
+.async-inner__hint {
+  margin: var(--uilo-space-2) 0 0;
+  color: var(--uilo-color-text-muted);
+  font-size: var(--uilo-font-size-12);
+}
+</style>
+```
+
+### 属性插槽
+
+```vue
+<script setup lang="ts">
+import { UButton } from '@uilo/kit-button';
+import { h, ref } from 'vue';
+
+import { UAsyncContent, type AsyncContentExpose } from '@uilo/kit-async-content';
+
+const content = ref<AsyncContentExpose | null>(null);
+const load = (): Promise<void> => Promise.reject(new Error('请求失败'));
+
+const resultAction = () =>
+  h(UButton, { size: 'sm', onClick: () => void content.value?.reload() }, () => '重试');
+</script>
+
+<template>
+  <UAsyncContent
+    ref="content"
+    mode="block"
+    :action="load"
+    :sub-components="{
+      result: {
+        props: { title: '加载没有成功' },
+        slots: { action: resultAction },
+      },
+    }"
+  >
+    <template #default>内容</template>
+  </UAsyncContent>
+</template>
+
+<style scoped>
+.u-async-content {
+  min-height: 220px;
+}
+</style>
+```
 
 ## API
 

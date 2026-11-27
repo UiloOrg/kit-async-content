@@ -5,7 +5,10 @@ import type { ResultEmits, ResultProps, ResultSlots } from '@uilo/kit-result';
 import type { EventHandlers } from '@uilo/kit-sub-components';
 import type { ComponentPublicInstance } from 'vue';
 
-/** 异步内容状态。 */
+/**
+ * 异步内容状态。
+ * @en Async content status.
+ */
 export type AsyncContentStatus = 'idle' | 'loading' | 'success' | 'error';
 
 /** 加载展示形态：`page` 全屏遮罩，`block` 无遮罩的页面居中加载块。
@@ -26,29 +29,59 @@ export interface AsyncResultPart {
   slots?: Pick<ResultSlots, 'action'>;
 }
 
-/** 内部加载块配置。 */
+/**
+ * 内部加载块配置。
+ * @en Internal loading block configuration.
+ */
 export interface AsyncLoadingBlockPart {
-  /** 加载块 props。 */
+  /**
+   * 加载块 props。
+   * @en Loading block props.
+   */
   props?: Partial<LoadingBlockProps>;
-  /** 加载块事件。 */
+  /**
+   * 加载块事件。
+   * @en Loading block events.
+   */
   events?: EventHandlers<LoadingBlockEmits>;
 }
 
-/** 内部加载遮罩配置。 */
+/**
+ * 内部加载遮罩配置。
+ * @en Internal loading overlay configuration.
+ */
 export interface AsyncLoadingOverlayPart {
-  /** 加载遮罩 props。 */
+  /**
+   * 加载遮罩 props。
+   * @en Loading overlay props.
+   */
   props?: Partial<LoadingOverlayProps>;
-  /** 加载遮罩事件。 */
+  /**
+   * 加载遮罩事件。
+   * @en Loading overlay events.
+   */
   events?: EventHandlers<LoadingOverlayEmits>;
 }
 
-/** 内部组件配置。 */
+/**
+ * 内部组件配置。
+ * @en Internal component configuration.
+ */
 export interface SubComponents {
-  /** 内部结果状态（错误态）。 */
+  /**
+   * 内部结果状态（错误态）。
+   * @en Internal result state (error).
+   */
   result?: AsyncResultPart;
-  /** 内部加载块。 */
+  /**
+   * 内部加载块。
+   * @en Internal loading block.
+   */
   loadingBlock?: AsyncLoadingBlockPart;
-  /** 内部加载遮罩。 */
+  /**
+   * 内部加载遮罩。
+   * @en Internal loading overlay.
+   */
   loadingOverlay?: AsyncLoadingOverlayPart;
 }
 
@@ -83,7 +116,10 @@ export interface Props<T = unknown> {
    * @default false
    */
   refreshOnActivated?: boolean;
-  /** 内部组件配置。 */
+  /**
+   * 内部组件配置。
+   * @en Internal component configuration.
+   */
   subComponents?: SubComponents;
 }
 

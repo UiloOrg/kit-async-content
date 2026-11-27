@@ -9,6 +9,7 @@ Orchestrates loading, success and error states for async pages or blocks.
 - Category：Feedback
 - Since：0.1.1
 - Repository：[UiloOrg/kit-async-content](https://github.com/UiloOrg/kit-async-content)
+- Documentation：[uilo.dev/components/async-content](https://uilo.dev/components/async-content)
 
 ## Install
 
@@ -17,6 +18,14 @@ pnpm add @uilo/kit-async-content
 ```
 
 ## Usage
+
+```ts
+import { UAsyncContent } from '@uilo/kit-async-content';
+```
+
+## Examples
+
+### Basic usage
 
 ```vue
 <script setup lang="ts">
@@ -66,13 +75,185 @@ const load = async (): Promise<string> => {
 </style>
 ```
 
-## Examples
+### Manual loading
 
-- `BasicDemo.en-US.vue`: Basic usage
-- `ManualDemo.en-US.vue`: Manual loading
-- `SkeletonDemo.en-US.vue`: Skeleton loading slot
-- `InnerDemo.en-US.vue`: Inner states
-- `SlotDemo.en-US.vue`: Slot via prop
+```vue
+<script setup lang="ts">
+import { UButton } from '@uilo/kit-button';
+import { ref } from 'vue';
+
+import { UAsyncContent } from '@uilo/kit-async-content';
+
+const content = ref<{ reload: () => Promise<void> } | null>(null);
+
+const load = async (): Promise<string> => {
+  await new Promise((resolve) => setTimeout(resolve, 800));
+  return 'Manually loaded';
+};
+</script>
+
+<template>
+  <div class="async-content-demo">
+    <UButton size="sm" variant="primary" @click="content?.reload()">Start loading</UButton>
+    <UAsyncContent ref="content" :action="load" :auto-load="false" mode="block">
+      <p class="async-content-demo__text">Manually loaded</p>
+    </UAsyncContent>
+  </div>
+</template>
+
+<style scoped>
+.async-content-demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uilo-space-3);
+}
+
+.async-content-demo > .u-button {
+  align-self: flex-start;
+}
+
+.async-content-demo__text {
+  margin: 0;
+  color: var(--uilo-color-text-primary);
+}
+</style>
+```
+
+### Skeleton loading slot
+
+```vue
+<script setup lang="ts">
+import { UButton } from '@uilo/kit-button';
+import { USkeleton } from '@uilo/kit-skeleton';
+import { ref } from 'vue';
+
+import { UAsyncContent } from '@uilo/kit-async-content';
+
+const content = ref<{ reload: () => Promise<void> } | null>(null);
+
+const load = (): Promise<string> =>
+  new Promise((resolve) => setTimeout(() => resolve('Content loaded'), 1200));
+</script>
+
+<template>
+  <div class="async-content-demo">
+    <UButton size="sm" variant="primary" @click="content?.reload()">Reload</UButton>
+    <UAsyncContent
+      ref="content"
+      :action="load"
+      mode="block"
+      error-text="Failed to load"
+      error-button-text="Retry"
+    >
+      <template #loading>
+        <USkeleton :rows="3" />
+      </template>
+      <p class="async-content-skeleton__text">Content loaded</p>
+    </UAsyncContent>
+  </div>
+</template>
+
+<style scoped>
+.async-content-demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uilo-space-3);
+}
+
+.async-content-demo > .u-button {
+  align-self: flex-start;
+}
+
+.async-content-skeleton__text {
+  margin: 0;
+  color: var(--uilo-color-text-primary);
+}
+</style>
+```
+
+### Inner states
+
+```vue
+<script setup lang="ts">
+import { UButton } from '@uilo/kit-button';
+import { ref } from 'vue';
+
+import { UAsyncContent, type AsyncContentExpose } from '@uilo/kit-async-content';
+
+const content = ref<AsyncContentExpose | null>(null);
+const lastEvent = ref('');
+const load = (): Promise<void> => Promise.reject(new Error('Request failed'));
+</script>
+
+<template>
+  <UAsyncContent
+    ref="content"
+    mode="block"
+    :action="load"
+    :sub-components="{
+      result: { props: { title: 'Could not load' } },
+      loadingBlock: { events: { closed: () => (lastEvent = 'closed') } },
+    }"
+  >
+    <template #default>Content</template>
+    <template #sub-component-result-action>
+      <UButton size="sm" @click="content?.reload()">Contact support</UButton>
+    </template>
+  </UAsyncContent>
+  <p v-if="lastEvent" class="async-inner__hint">Inner event: {{ lastEvent }}</p>
+</template>
+
+<style scoped>
+.u-async-content {
+  min-height: 220px;
+}
+
+.async-inner__hint {
+  margin: var(--uilo-space-2) 0 0;
+  color: var(--uilo-color-text-muted);
+  font-size: var(--uilo-font-size-12);
+}
+</style>
+```
+
+### Slot via prop
+
+```vue
+<script setup lang="ts">
+import { UButton } from '@uilo/kit-button';
+import { h, ref } from 'vue';
+
+import { UAsyncContent, type AsyncContentExpose } from '@uilo/kit-async-content';
+
+const content = ref<AsyncContentExpose | null>(null);
+const load = (): Promise<void> => Promise.reject(new Error('Request failed'));
+
+const resultAction = () =>
+  h(UButton, { size: 'sm', onClick: () => void content.value?.reload() }, () => 'Retry');
+</script>
+
+<template>
+  <UAsyncContent
+    ref="content"
+    mode="block"
+    :action="load"
+    :sub-components="{
+      result: {
+        props: { title: 'Could not load' },
+        slots: { action: resultAction },
+      },
+    }"
+  >
+    <template #default>Content</template>
+  </UAsyncContent>
+</template>
+
+<style scoped>
+.u-async-content {
+  min-height: 220px;
+}
+</style>
+```
 
 ## API
 
@@ -128,17 +309,17 @@ Loading presentation: `page` is a full-screen mask; `block` is a page-centered b
 
 #### `SubComponents`
 
-内部组件配置。
+Internal component configuration.
 
-| Field             | Type                      | Default | Description              |
-| ----------------- | ------------------------- | ------- | ------------------------ |
-| `result?`         | `AsyncResultPart`         | `—`     | 内部结果状态（错误态）。 |
-| `loadingBlock?`   | `AsyncLoadingBlockPart`   | `—`     | 内部加载块。             |
-| `loadingOverlay?` | `AsyncLoadingOverlayPart` | `—`     | 内部加载遮罩。           |
+| Field             | Type                      | Default | Description                    |
+| ----------------- | ------------------------- | ------- | ------------------------------ |
+| `result?`         | `AsyncResultPart`         | `—`     | Internal result state (error). |
+| `loadingBlock?`   | `AsyncLoadingBlockPart`   | `—`     | Internal loading block.        |
+| `loadingOverlay?` | `AsyncLoadingOverlayPart` | `—`     | Internal loading overlay.      |
 
 #### `AsyncContentStatus`
 
-异步内容状态。
+Async content status.
 
 ```ts
 'idle' | 'loading' | 'success' | 'error';
@@ -156,18 +337,18 @@ Inner result configuration.
 
 #### `AsyncLoadingBlockPart`
 
-内部加载块配置。
+Internal loading block configuration.
 
-| Field     | Type                               | Default | Description    |
-| --------- | ---------------------------------- | ------- | -------------- |
-| `props?`  | `Partial<LoadingBlockProps>`       | `—`     | 加载块 props。 |
-| `events?` | `EventHandlers<LoadingBlockEmits>` | `—`     | 加载块事件。   |
+| Field     | Type                               | Default | Description           |
+| --------- | ---------------------------------- | ------- | --------------------- |
+| `props?`  | `Partial<LoadingBlockProps>`       | `—`     | Loading block props.  |
+| `events?` | `EventHandlers<LoadingBlockEmits>` | `—`     | Loading block events. |
 
 #### `AsyncLoadingOverlayPart`
 
-内部加载遮罩配置。
+Internal loading overlay configuration.
 
-| Field     | Type                                 | Default | Description      |
-| --------- | ------------------------------------ | ------- | ---------------- |
-| `props?`  | `Partial<LoadingOverlayProps>`       | `—`     | 加载遮罩 props。 |
-| `events?` | `EventHandlers<LoadingOverlayEmits>` | `—`     | 加载遮罩事件。   |
+| Field     | Type                                 | Default | Description             |
+| --------- | ------------------------------------ | ------- | ----------------------- |
+| `props?`  | `Partial<LoadingOverlayProps>`       | `—`     | Loading overlay props.  |
+| `events?` | `EventHandlers<LoadingOverlayEmits>` | `—`     | Loading overlay events. |
