@@ -48,6 +48,7 @@ const load = async (): Promise<string> => {
     <UAsyncContent
       ref="content"
       :action="load"
+      :delay="300"
       error-title="加载失败"
       error-text="请检查网络后重试"
       error-button-text="重试"
@@ -259,17 +260,18 @@ const resultAction = () =>
 
 ### 属性
 
-| 属性                  | 类型               | 默认值      | 说明                                                  |
-| --------------------- | ------------------ | ----------- | ----------------------------------------------------- |
-| `action?`             | `() => Promise<T>` | `undefined` | 主接口，成功后渲染默认插槽。                          |
-| `mode?`               | `AsyncContentMode` | `'page'`    | 加载展示形态。                                        |
-| `errorTitle?`         | `string`           | `—`         | 错误标题。                                            |
-| `errorText?`          | `string`           | `—`         | 错误说明；为空时使用异常信息。                        |
-| `errorButtonText?`    | `string`           | `—`         | 错误操作按钮文案；为空时不显示按钮。                  |
-| `errorImage?`         | `string`           | `—`         | 错误态图片地址。                                      |
-| `autoLoad?`           | `boolean`          | `true`      | 是否挂载后自动执行。                                  |
-| `refreshOnActivated?` | `boolean`          | `false`     | keep-alive 恢复时是否重新执行（首次激活不重复执行）。 |
-| `subComponents?`      | `SubComponents`    | `—`         | 内部组件配置。                                        |
+| 属性                  | 类型               | 默认值      | 说明                                                     |
+| --------------------- | ------------------ | ----------- | -------------------------------------------------------- |
+| `action?`             | `() => Promise<T>` | `undefined` | 主接口，成功后渲染默认插槽。                             |
+| `mode?`               | `AsyncContentMode` | `'page'`    | 加载展示形态。                                           |
+| `errorTitle?`         | `string`           | `—`         | 错误标题。                                               |
+| `errorText?`          | `string`           | `—`         | 错误说明；为空时使用异常信息。                           |
+| `errorButtonText?`    | `string`           | `—`         | 错误操作按钮文案；为空时不显示按钮。                     |
+| `errorImage?`         | `string`           | `—`         | 错误态图片地址。                                         |
+| `delay?`              | `number`           | `0`         | 加载态延迟显示（毫秒）；请求在此时间内完成时不闪加载态。 |
+| `autoLoad?`           | `boolean`          | `true`      | 是否挂载后自动执行。                                     |
+| `refreshOnActivated?` | `boolean`          | `false`     | keep-alive 恢复时是否重新执行（首次激活不重复执行）。    |
+| `subComponents?`      | `SubComponents`    | `—`         | 内部组件配置。                                           |
 
 ### 事件
 

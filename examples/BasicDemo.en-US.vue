@@ -18,8 +18,9 @@ const load = async (): Promise<string> => {
     <UAsyncContent
       ref="content"
       :action="load"
+      :delay="300"
       error-title="Load failed"
-      error-text="Failed to load"
+      error-text="Check your network and try again"
       error-button-text="Retry"
     >
       <p class="async-content-demo__text">Content loaded</p>

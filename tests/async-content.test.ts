@@ -1,10 +1,14 @@
 import { ULoadingBlock } from '@uilo/kit-loading-block';
 import { ULoadingOverlay } from '@uilo/kit-loading-overlay';
 import { flushPromises, mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { KeepAlive, defineComponent, h, ref } from 'vue';
 
 import { UAsyncContent } from '../src';
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('UAsyncContent', () => {
   it('自动加载成功后渲染默认插槽并抛出 success', async () => {
@@ -46,6 +50,40 @@ describe('UAsyncContent', () => {
     await (wrapper.vm as unknown as { reload: () => Promise<void> }).reload();
     await vi.waitFor(() => expect(wrapper.text()).toContain('内容'));
     expect(action).toHaveBeenCalledTimes(1);
+  });
+
+  it('delay 内完成时不闪加载态', async () => {
+    vi.useFakeTimers();
+    const action = vi.fn<() => Promise<string>>().mockResolvedValue('ok');
+    const wrapper = mount(UAsyncContent, {
+      props: { action, delay: 200 },
+      slots: { default: () => '内容' },
+    });
+    expect(wrapper.attributes('data-state')).toBe('idle');
+    await flushPromises();
+    expect(wrapper.attributes('data-state')).toBe('success');
+    vi.runAllTimers();
+    await flushPromises();
+    expect(wrapper.attributes('data-state')).toBe('success');
+    expect(wrapper.text()).toContain('内容');
+  });
+
+  it('超过 delay 后展示加载态', async () => {
+    vi.useFakeTimers();
+    let resolveAction: ((value: string) => void) | undefined;
+    const action = () => new Promise<string>((resolve) => (resolveAction = resolve));
+    const wrapper = mount(UAsyncContent, {
+      props: { action, delay: 200, mode: 'block' },
+    });
+    expect(wrapper.attributes('data-state')).toBe('idle');
+    vi.advanceTimersByTime(200);
+    await flushPromises();
+    expect(wrapper.attributes('data-state')).toBe('loading');
+    expect(wrapper.attributes('aria-busy')).toBe('true');
+    resolveAction?.('ok');
+    await flushPromises();
+    expect(wrapper.attributes('data-state')).toBe('success');
+    expect(wrapper.attributes('aria-busy')).toBe('false');
   });
 
   it('block 模式加载时渲染加载块', async () => {

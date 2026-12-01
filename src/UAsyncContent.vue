@@ -107,6 +107,12 @@ export interface Props<T = unknown> {
   /** 错误态图片地址。 */
   errorImage?: string;
   /**
+   * 加载态延迟显示（毫秒）；请求在此时间内完成时不闪加载态。
+   * @default 0
+   * @en Delay before showing the loading state; fast requests never flash it.
+   */
+  delay?: number;
+  /**
    * 是否挂载后自动执行。
    * @default true
    */
@@ -168,20 +174,21 @@ import { ULoadingBlock } from '@uilo/kit-loading-block';
 import { ULoadingOverlay } from '@uilo/kit-loading-overlay';
 import { UResult } from '@uilo/kit-result';
 import { mergeSubProps } from '@uilo/kit-sub-components';
-import { computed, onActivated, onMounted, ref } from 'vue';
+import { computed, onActivated, onMounted, onUnmounted, ref } from 'vue';
 
 const props = withDefaults(defineProps<Props<T>>(), {
   mode: 'page',
   errorTitle: '',
   errorText: '',
   errorButtonText: '',
+  delay: 0,
   autoLoad: true,
   refreshOnActivated: false,
   subComponents: () => ({}),
 });
 const emit = defineEmits<Emits<T>>();
 
-const status = ref(props.autoLoad ? 'loading' : 'idle');
+const status = ref<AsyncContentStatus>(props.autoLoad && props.delay <= 0 ? 'loading' : 'idle');
 const errorMessage = ref('');
 const rootEl = ref<HTMLElement | null>(null);
 const resultRef = ref<ComponentPublicInstance | null>(null);
@@ -189,6 +196,14 @@ const loadingBlockRef = ref<ComponentPublicInstance | null>(null);
 const loadingOverlayRef = ref<ComponentPublicInstance | null>(null);
 let latestRequest = 0;
 let activatedOnce = false;
+let delayTimer: ReturnType<typeof setTimeout> | undefined;
+
+const clearDelay = (): void => {
+  if (delayTimer) {
+    clearTimeout(delayTimer);
+    delayTimer = undefined;
+  }
+};
 
 const execute = async (): Promise<void> => {
   if (!props.action) {
@@ -196,15 +211,26 @@ const execute = async (): Promise<void> => {
     return;
   }
   const request = ++latestRequest;
-  status.value = 'loading';
   errorMessage.value = '';
+  clearDelay();
+  if (props.delay > 0) {
+    status.value = 'idle';
+    delayTimer = setTimeout(() => {
+      if (request === latestRequest) status.value = 'loading';
+      delayTimer = undefined;
+    }, props.delay);
+  } else {
+    status.value = 'loading';
+  }
   try {
     const payload = await props.action();
     if (request !== latestRequest) return;
+    clearDelay();
     status.value = 'success';
     emit('success', payload);
   } catch (error) {
     if (request !== latestRequest) return;
+    clearDelay();
     status.value = 'error';
     errorMessage.value = error instanceof Error ? error.message : String(error);
     emit('error', error);
@@ -241,6 +267,8 @@ onMounted(() => {
   if (props.autoLoad) void execute();
 });
 
+onUnmounted(clearDelay);
+
 onActivated(() => {
   if (!activatedOnce) {
     activatedOnce = true;
@@ -268,7 +296,12 @@ defineExpose({
 </script>
 
 <template>
-  <div ref="rootEl" class="u-async-content" :data-state="status">
+  <div
+    ref="rootEl"
+    class="u-async-content"
+    :data-state="status"
+    :aria-busy="status === 'loading' ? 'true' : 'false'"
+  >
     <slot v-if="status === 'success'" />
     <template v-else-if="status === 'loading'">
       <slot name="loading">

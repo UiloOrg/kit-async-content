@@ -18,6 +18,7 @@ const load = async (): Promise<string> => {
     <UAsyncContent
       ref="content"
       :action="load"
+      :delay="300"
       error-title="加载失败"
       error-text="请检查网络后重试"
       error-button-text="重试"
