@@ -62,6 +62,7 @@
     "vue-tsc": "^2.2.0"
   },
   "dependencies": {
+    "@uilo/kit-config": "^0.1.1",
     "@uilo/kit-loading-block": "^0.2.0",
     "@uilo/kit-loading-overlay": "^0.2.0",
     "@uilo/kit-result": "^0.2.0",

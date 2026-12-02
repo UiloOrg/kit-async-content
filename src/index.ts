@@ -1,3 +1,5 @@
+import './components-default';
+
 export { default as UAsyncContent } from './UAsyncContent.vue';
 export type {
   Props as AsyncContentProps,

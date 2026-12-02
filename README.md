@@ -264,14 +264,14 @@ const resultAction = () =>
 | --------------------- | ------------------ | ----------- | ---------------------------------------------------------------------------------------------------- |
 | `action?`             | `() => Promise<T>` | `undefined` | Main action; renders the default slot after it resolves.                                             |
 | `mode?`               | `AsyncContentMode` | `'page'`    | Loading presentation: page uses a full-screen mask, block uses a page-centered block without a mask. |
-| `errorTitle?`         | `string`           | `—`         | Error title.                                                                                         |
-| `errorText?`          | `string`           | `—`         | Error description; falls back to the thrown error message.                                           |
-| `errorButtonText?`    | `string`           | `—`         | Error action label; empty hides the button.                                                          |
+| `errorTitle?`         | `string`           | `''`        | Error title.                                                                                         |
+| `errorText?`          | `string`           | `''`        | Error description; falls back to the thrown error message.                                           |
+| `errorButtonText?`    | `string`           | `''`        | Error action label; empty hides the button.                                                          |
 | `errorImage?`         | `string`           | `—`         | Image URL for the error state.                                                                       |
 | `delay?`              | `number`           | `0`         | Delay before showing the loading state; fast requests never flash it.                                |
 | `autoLoad?`           | `boolean`          | `true`      | Whether to run the action on mount.                                                                  |
 | `refreshOnActivated?` | `boolean`          | `false`     | Whether to rerun on keep-alive activation (skips the first activation).                              |
-| `subComponents?`      | `SubComponents`    | `—`         | Subcomponent configuration.                                                                          |
+| `subComponents?`      | `SubComponents`    | `{}`        | Subcomponent configuration.                                                                          |
 
 ### Events
 

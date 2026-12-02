@@ -175,8 +175,8 @@ import { ULoadingOverlay } from '@uilo/kit-loading-overlay';
 import { UResult } from '@uilo/kit-result';
 import { mergeSubProps } from '@uilo/kit-sub-components';
 import { computed, onActivated, onMounted, onUnmounted, ref } from 'vue';
-
-const props = withDefaults(defineProps<Props<T>>(), {
+import { useComponentProps } from '@uilo/kit-config';
+const rawProps = withDefaults(defineProps<Props<T>>(), {
   mode: 'page',
   errorTitle: '',
   errorText: '',
@@ -187,7 +187,7 @@ const props = withDefaults(defineProps<Props<T>>(), {
   subComponents: () => ({}),
 });
 const emit = defineEmits<Emits<T>>();
-
+const props = useComponentProps('UAsyncContent', rawProps);
 const status = ref<AsyncContentStatus>(props.autoLoad && props.delay <= 0 ? 'loading' : 'idle');
 const errorMessage = ref('');
 const rootEl = ref<HTMLElement | null>(null);
