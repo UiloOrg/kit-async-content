@@ -29,7 +29,7 @@ const load = (): Promise<void> => Promise.reject(new Error('Request failed'));
 
 <style scoped>
 .u-async-content {
-  min-height: 220px;
+  min-height: var(--uilo-size-220);
 }
 
 .async-inner__hint {

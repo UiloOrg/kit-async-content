@@ -29,6 +29,6 @@ const resultAction = () =>
 
 <style scoped>
 .u-async-content {
-  min-height: 220px;
+  min-height: var(--uilo-size-220);
 }
 </style>
