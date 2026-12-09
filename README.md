@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/uilo-kit-lockup-dark.svg" />
+    <img src="./assets/uilo-kit-lockup.svg" alt="Uilo Kit" width="168" />
+  </picture>
+</p>
+
 # UAsyncContent Async Content
 
 English | [简体中文](https://github.com/UiloOrg/kit-async-content/blob/main/README.zh-CN.md)
@@ -206,7 +213,7 @@ const load = (): Promise<void> => Promise.reject(new Error('Request failed'));
 
 <style scoped>
 .u-async-content {
-  min-height: 220px;
+  min-height: var(--uilo-size-220);
 }
 
 .async-inner__hint {
@@ -251,7 +258,7 @@ const resultAction = () =>
 
 <style scoped>
 .u-async-content {
-  min-height: 220px;
+  min-height: var(--uilo-size-220);
 }
 </style>
 ```
