@@ -13,10 +13,10 @@ English | [简体中文](https://github.com/UiloOrg/kit-async-content/blob/main/
 
 Orchestrates loading, success and error states for async pages or blocks.
 
-- Category：Feedback
-- Since：0.1.1
-- Repository：[UiloOrg/kit-async-content](https://github.com/UiloOrg/kit-async-content)
-- Documentation：[uilo.dev/components/async-content](https://uilo.dev/components/async-content)
+- Category: Feedback
+- Since: 0.1.1
+- Repository: [UiloOrg/kit-async-content](https://github.com/UiloOrg/kit-async-content)
+- Documentation: [uiloorg.github.io/kit/components/async-content](https://uiloorg.github.io/kit/components/async-content)
 
 ## Install
 

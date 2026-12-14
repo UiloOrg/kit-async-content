@@ -16,7 +16,7 @@
 - 分类：反馈
 - 起始版本：0.1.1
 - 仓库：[UiloOrg/kit-async-content](https://github.com/UiloOrg/kit-async-content)
-- 文档：[uilo.dev/zh-CN/components/async-content](https://uilo.dev/zh-CN/components/async-content)
+- 文档：[uiloorg.github.io/kit/zh-CN/components/async-content](https://uiloorg.github.io/kit/zh-CN/components/async-content)
 
 ## 安装
 
