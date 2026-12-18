@@ -89,22 +89,5 @@
   },
   "publishConfig": {
     "access": "restricted"
-  },
-  "uilo": {
-    "examplesOrder": [
-      "BasicDemo",
-      "ManualDemo",
-      "SkeletonDemo",
-      "InnerDemo",
-      "SlotDemo"
-    ],
-    "name": "UAsyncContent",
-    "since": "0.1.1",
-    "readmeBanner": {
-      "light": "./assets/uilo-kit-lockup.svg",
-      "dark": "./assets/uilo-kit-lockup-dark.svg",
-      "alt": "Uilo Kit",
-      "width": 168
-    }
   }
 }
