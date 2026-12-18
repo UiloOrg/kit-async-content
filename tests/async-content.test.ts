@@ -127,6 +127,21 @@ describe('UAsyncContent', () => {
     await vi.waitFor(() => expect(action).toHaveBeenCalledTimes(2));
     wrapper.unmount();
   });
+
+  it('暴露根元素与当前状态', async () => {
+    const wrapper = mount(UAsyncContent, {
+      props: { action: () => Promise.resolve('ok') },
+      slots: { default: () => '内容' },
+    });
+    await vi.waitFor(() => expect(wrapper.text()).toContain('内容'));
+    const exposed = wrapper.vm as unknown as {
+      root: HTMLElement | null;
+      status: string;
+    };
+    expect(exposed.root).toBe(wrapper.element);
+    expect(exposed.status).toBe('success');
+    wrapper.unmount();
+  });
 });
 
 describe('UAsyncContent subComponents API', () => {
