@@ -9,8 +9,6 @@
 
 [English](https://github.com/UiloOrg/kit-async-content/blob/main/README.md) | 简体中文
 
-> 自动生成，请修改组件 `<script>` 块的 TSDoc、`src/i18n/*.json` 文案或 `package.json` 的 `uilo` 后运行 `pnpm docs:gen`。
-
 为异步页面或区块编排加载、成功与错误三态，并提供统一重试入口。
 
 - 分类：反馈
