@@ -12,7 +12,6 @@
 为异步页面或区块编排加载、成功与错误三态，并提供统一重试入口。
 
 - 分类：反馈
-- 起始版本：0.1.1
 - 仓库：[UiloOrg/kit-async-content](https://github.com/UiloOrg/kit-async-content)
 - 文档：[uiloorg.github.io/kit/zh-CN/components/async-content](https://uiloorg.github.io/kit/zh-CN/components/async-content)
 
