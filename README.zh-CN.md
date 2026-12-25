@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/uilo-kit-lockup-dark.svg" />
-    <img src="./assets/uilo-kit-lockup.svg" alt="Uilo Kit" width="168" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://uiloorg.github.io/kit/brand/uilo-kit-lockup-dark.svg" />
+    <img src="https://uiloorg.github.io/kit/brand/uilo-kit-lockup.svg" alt="Uilo Kit" width="168" />
   </picture>
 </p>
 
@@ -358,3 +358,13 @@ const resultAction = () =>
 | --------- | ------------------------------------ | ------ | ---------------- |
 | `props?`  | `Partial<LoadingOverlayProps>`       | `—`    | 加载遮罩 props。 |
 | `events?` | `EventHandlers<LoadingOverlayEmits>` | `—`    | 加载遮罩事件。   |
+
+#### `EventHandlers`
+
+事件处理器映射：把 emits 声明转换为同名处理函数的可选集合。
+
+```ts
+{
+  [K in keyof E]?: (...args: E[K] extends unknown[] ? E[K] : never) => void;
+}
+```
