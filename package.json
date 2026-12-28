@@ -1,6 +1,6 @@
 {
   "name": "@uilo/kit-async-content",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Three-state async content container for Uilo",
   "type": "module",
   "main": "./dist/index.js",

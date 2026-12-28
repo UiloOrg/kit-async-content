@@ -1,10 +1,13 @@
-## 0.2.0 (2026-12-09)
+## [1.0.1](https://github.com/UiloOrg/kit-async-content/compare/v1.0.0...v1.0.1) (2026-12-28)
+
+## [1.0.0](https://github.com/UiloOrg/kit-async-content/compare/52a72ef7efd302f960f738f27498591fdfcb539f...v1.0.0) (2026-12-25)
 
 ### Features
 
 * **async-content:** add loading delay and aria-busy ([de4005b](https://github.com/UiloOrg/kit-async-content/commit/de4005b0e5666c2d5293bf8a0e31953f69312692))
 * **config:** 接入 componentsDefault 全局默认配置 ([e344b31](https://github.com/UiloOrg/kit-async-content/commit/e344b3128c94541d2758f6b2c03216d28cabc061))
 * **feedback:** 完善 async-content 组件实现、示例与文档 ([372b6fb](https://github.com/UiloOrg/kit-async-content/commit/372b6fbc207298c8413c0cd0ce892627eb12a57b))
+* 接入 conventional-changelog 双语更新日志 ([b6a4899](https://github.com/UiloOrg/kit-async-content/commit/b6a4899412c73339acc3cdf234675ab3cf9993ab))
 * 新增 UAsyncContent 异步三态容器 ([52a72ef](https://github.com/UiloOrg/kit-async-content/commit/52a72ef7efd302f960f738f27498591fdfcb539f))
 
 ### Bug Fixes
